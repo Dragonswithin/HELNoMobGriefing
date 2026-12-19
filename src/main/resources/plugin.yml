@@ -1,0 +1,110 @@
+name: HEL-NoMobGriefing
+version: '${version}'
+main: io.github.dragonswithin.nomobgriefing.NoMobGriefing
+description: Per-world mob griefing controls for Paper.
+authors: [PinkNeonDinosaur, Dragonswithin]
+website: https://github.com/Dragonswithin/HELNoMobGriefing
+api-version: '26.3'
+commands:
+  nmg:
+    description: Configure per-world mob griefing rules.
+    usage: /nmg source | /nmg list [world] | /nmg <mob> <enable|disable> [world]
+    aliases:
+      - nomobgriefing
+permissions:
+  nmg.*:
+    description: Allows full control of HEL-NoMobGriefing.
+    default: op
+    children:
+      nmg.list: true
+      nmg.blaze: true
+      nmg.breeze: true
+      nmg.creeper: true
+      nmg.door: true
+      nmg.enderdragon: true
+      nmg.enderman: true
+      nmg.ghast: true
+      nmg.item_pickup: true
+      nmg.piglin: true
+      nmg.rabbit: true
+      nmg.ravager: true
+      nmg.sheep: true
+      nmg.silverfish: true
+      nmg.snowgolem: true
+      nmg.sulfurcube: true
+      nmg.tnt: true
+      nmg.tntminecart: true
+      nmg.trampling: true
+      nmg.turtle_egg: true
+      nmg.weaving: true
+      nmg.wind_charged: true
+      nmg.wither: true
+  nmg.list:
+    description: Allows viewing HEL-NoMobGriefing settings for the current world.
+    default: op
+  nmg.blaze:
+    description: Allows toggling blaze fire griefing.
+    default: op
+  nmg.breeze:
+    description: Allows toggling Breeze wind charge block interactions.
+    default: op
+  nmg.creeper:
+    description: Allows toggling creeper griefing.
+    default: op
+  nmg.door:
+    description: Allows toggling zombie door breaking.
+    default: op
+  nmg.enderdragon:
+    description: Allows toggling ender dragon block destruction.
+    default: op
+  nmg.enderman:
+    description: Allows toggling enderman block carrying.
+    default: op
+  nmg.ghast:
+    description: Allows toggling ghast fireball block damage.
+    default: op
+  nmg.item_pickup:
+    description: Allows toggling mob item pickup.
+    default: op
+  nmg.piglin:
+    description: Allows toggling piglin gold pickup.
+    default: op
+  nmg.rabbit:
+    description: Allows toggling rabbit crop eating.
+    default: op
+  nmg.ravager:
+    description: Allows toggling ravager block destruction.
+    default: op
+  nmg.sheep:
+    description: Allows toggling sheep grass eating.
+    default: op
+  nmg.silverfish:
+    description: Allows toggling silverfish block infestation.
+    default: op
+  nmg.snowgolem:
+    description: Allows toggling snow golem snow trails.
+    default: op
+  nmg.sulfurcube:
+    description: Allows toggling Sulfur Cube item pickup and explosion block damage.
+    default: op
+  nmg.tnt:
+    description: Allows toggling TNT block damage.
+    default: op
+  nmg.tntminecart:
+    description: Allows toggling TNT minecart block damage.
+    default: op
+  nmg.trampling:
+    description: Allows toggling farmland trampling.
+    default: op
+  nmg.turtle_egg:
+    description: Allows toggling zombie turtle egg destruction.
+    default: op
+  nmg.weaving:
+    description: Allows toggling non-player Weaving cobweb creation.
+    default: op
+  nmg.wind_charged:
+    description: Allows toggling non-player Wind Charged burst effects.
+    default: op
+  nmg.wither:
+    description: Allows toggling wither block damage.
+    default: op

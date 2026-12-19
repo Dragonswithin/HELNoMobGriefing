@@ -1,0 +1,9 @@
+HEL-NoMobGriefing is a modified version of NoMobGriefing by PinkNeonDinosaur (MeonStudios).
+Original project: https://github.com/MeonStudios/NoMobGriefing
+
+Modified by Dragonswithin, 2026-12-18: Paper 26.3 support, expanded per-world
+rules, configuration migrations, tests, plugin identity and public source command.
+Source: https://github.com/Dragonswithin/HELNoMobGriefing
+
+Licensed under the GNU Affero General Public License version 3. See LICENSE.
+This software comes without any warranty.
