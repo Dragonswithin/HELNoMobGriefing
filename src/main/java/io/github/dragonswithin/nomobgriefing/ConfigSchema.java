@@ -1,10 +1,9 @@
 package io.github.dragonswithin.nomobgriefing;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -12,21 +11,21 @@ import org.bukkit.configuration.file.FileConfiguration;
  * Owns the {@code config.yml} layout and migrations: {@code config-version} plus per-world boolean rules
  * under {@code worlds.<world>.<rule>}, where {@code true} allows the vanilla behavior.
  *
- * <p>A config without an integer version is treated as legacy and overwritten once with the bundled
- * defaults; versioned configs are upgraded in place, adding missing rules without changing existing
- * values and removing keys obsoleted before version {@link #CURRENT_VERSION}. Defaults allow every rule
- * except the six rules disabled in {@code world}. It also rewrites the header and comments. It
- * mutates the given {@link FileConfiguration} and reports changes; {@link GriefingConfig} saves them.
+ * <p>Every start upgrades the server's file in place, whatever its version: it adds missing worlds and
+ * rules with their default, keeps existing values, and removes keys obsoleted before version
+ * {@link #CURRENT_VERSION}. A version that is missing or no whole number counts as 0. A world that loads
+ * later is added the same way. Defaults allow every rule except the six rules disabled in {@code world}.
+ * It also rewrites the header and comments, which the bundled {@code config.yml} repeats. It mutates the
+ * given {@link FileConfiguration} and reports changes; {@link GriefingConfig} saves them.
+ *
+ * <p>A server attaches the bundled {@code config.yml} as defaults, and {@code contains},
+ * {@code isConfigurationSection} and {@code isInt} answer from those too. Code that asks what the
+ * server's own file says therefore uses {@code isSet} or a {@code get} with a null default.
  */
 final class ConfigSchema {
     static final int CURRENT_VERSION = 3;
     private static final String CONFIG_VERSION_PATH = "config-version";
     private static final String WORLDS_PATH = "worlds";
-    private static final List<String> DEFAULT_WORLD_NAMES = List.of(
-            "world",
-            "world_nether",
-            "world_the_end"
-    );
     private static final Set<ProtectionKey> DEFAULT_DISABLED_IN_WORLD = EnumSet.of(
             ProtectionKey.CREEPER,
             ProtectionKey.DOOR,
@@ -44,13 +43,7 @@ final class ConfigSchema {
         boolean changed = false;
         config.options().parseComments(true);
 
-        if (!config.isInt(CONFIG_VERSION_PATH)) {
-            overwriteLegacyConfig(config, loadedWorldNames);
-            changed = true;
-        }
-
-        int existingVersion = config.getInt(CONFIG_VERSION_PATH, 0);
-        if (existingVersion < 3) {
+        if (version(config) < 3) {
             changed |= removeObsoleteKeys(config);
         }
 
@@ -59,7 +52,7 @@ final class ConfigSchema {
             changed |= ensureWorld(config, worldName);
         }
 
-        if (config.getInt(CONFIG_VERSION_PATH, 0) < CURRENT_VERSION) {
+        if (version(config) < CURRENT_VERSION) {
             config.set(CONFIG_VERSION_PATH, CURRENT_VERSION);
             changed = true;
         }
@@ -71,14 +64,14 @@ final class ConfigSchema {
     static boolean ensureWorld(FileConfiguration config, String worldName) {
         boolean changed = false;
         String worldPath = worldPath(worldName);
-        if (!config.isConfigurationSection(worldPath)) {
+        if (!(config.get(worldPath, null) instanceof ConfigurationSection)) {
             config.createSection(worldPath);
             changed = true;
         }
 
         for (ProtectionKey key : ProtectionKey.CONFIG_ORDER) {
             String path = path(worldName, key);
-            if (!config.contains(path)) {
+            if (!config.isSet(path)) {
                 config.set(path, defaultValue(worldName, key));
                 changed = true;
             }
@@ -104,22 +97,9 @@ final class ConfigSchema {
         return List.copyOf(worlds.getKeys(false));
     }
 
-    private static void overwriteLegacyConfig(FileConfiguration config, Iterable<String> loadedWorldNames) {
-        List<String> topLevelKeys = new ArrayList<>(config.getKeys(false));
-        for (String topLevelKey : topLevelKeys) {
-            config.set(topLevelKey, null);
-        }
-
-        config.set(CONFIG_VERSION_PATH, CURRENT_VERSION);
-        config.createSection(WORLDS_PATH);
-
-        Set<String> worldNames = new LinkedHashSet<>(DEFAULT_WORLD_NAMES);
-        for (String worldName : loadedWorldNames) {
-            worldNames.add(worldName);
-        }
-        for (String worldName : worldNames) {
-            ensureWorld(config, worldName);
-        }
+    /** The version in the server's own file, or 0 when that is missing or no whole number, such as {@code '3'} in quotes. */
+    private static int version(FileConfiguration config) {
+        return config.get(CONFIG_VERSION_PATH, null) instanceof Integer version ? version : 0;
     }
 
     private static boolean ensureConfiguredWorldsHaveDefaults(FileConfiguration config) {
@@ -147,7 +127,7 @@ final class ConfigSchema {
         for (String worldName : worlds.getKeys(false)) {
             for (String obsoleteKey : OBSOLETE_KEYS) {
                 String path = worldPath(worldName) + "." + obsoleteKey;
-                if (config.contains(path)) {
+                if (config.isSet(path)) {
                     config.set(path, null);
                     changed = true;
                 }
@@ -164,14 +144,11 @@ final class ConfigSchema {
         boolean changed = false;
         changed |= setHeader(config);
         changed |= setComments(config, CONFIG_VERSION_PATH, List.of(
-                "Config schema version. HEL-NoMobGriefing uses this to add new settings during upgrades.",
-                "Do not lower this unless you are intentionally forcing a config migration."
+                "Config schema version. HEL-NoMobGriefing sets this, so leave it as it is."
         ));
         changed |= setComments(config, WORLDS_PATH, List.of(
                 "Per-world mob griefing settings.",
-                "true means vanilla behavior is allowed. false means HEL-NoMobGriefing blocks that behavior.",
-                "Missing-version legacy configs are overwritten once with the bundled defaults.",
-                "Versioned configs are upgraded in place without overwriting existing choices."
+                "true means vanilla behavior is allowed. false means HEL-NoMobGriefing blocks that behavior."
         ));
 
         ConfigurationSection worlds = config.getConfigurationSection(WORLDS_PATH);
@@ -198,8 +175,10 @@ final class ConfigSchema {
                 "true allows the vanilla mob/entity behavior.",
                 "false blocks only that specific mob/entity behavior in that world.",
                 "",
-                "Missing-version legacy configs are overwritten once with the bundled defaults.",
-                "Versioned configs are upgraded in place without overwriting existing choices."
+                "Missing worlds and rules are added with their default when the server starts or the world loads.",
+                "Existing choices stay as they are, also when config-version is missing or wrong.",
+                "The default is true. In the world \"world\" it is false for these rules:",
+                DEFAULT_DISABLED_IN_WORLD.stream().map(ProtectionKey::configKey).collect(Collectors.joining(", ")) + "."
         );
         if (header.equals(config.options().getHeader())) {
             return false;

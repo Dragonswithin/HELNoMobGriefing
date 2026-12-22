@@ -10,16 +10,22 @@ With JDK 25, run `./gradlew clean build`. Install
 `build/libs/HEL-NoMobGriefing-3.1.0-paper26.3.jar` in the server's `plugins/`
 directory and restart. Install only one plugin handling `/nmg`.
 
-The plugin uses `plugins/HEL-NoMobGriefing/config.yml`. **An unversioned
-configuration is replaced with defaults on startup.** When migrating from
-`NoMobGriefing`, save your old settings separately and apply the desired rules
-to the new file. Versioned configurations retain existing choices.
+The plugin uses `plugins/HEL-NoMobGriefing/config.yml`. When the server starts or
+a world loads, missing worlds and rules are added with their default. Existing
+choices stay as they are. A `config-version` that is missing or not a whole
+number counts as version 0: the plugin writes the current number and keeps your
+rules. A file that is not valid YAML, for example because of a tab, is replaced
+with the defaults on startup, so keep a copy before you edit it.
+
+When migrating from `NoMobGriefing`, set your rules again for each world. That
+plugin keeps one set for all worlds under `mob`, which this one does not read.
 
 ## Rules and commands
 
 `true` allows vanilla behavior. `false` blocks that behavior. In `world`, the
 default rules block creeper, ender dragon, enderman, ghast and wither griefing
 and zombie door breaking. Other worlds allow vanilla behavior by default.
+`item_pickup` never stops players.
 See [all 22 rules](src/main/resources/config.yml).
 
 | Command | Effect |

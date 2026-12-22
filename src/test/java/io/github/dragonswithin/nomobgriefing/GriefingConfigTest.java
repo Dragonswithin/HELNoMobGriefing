@@ -9,7 +9,27 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Proves how {@link GriefingConfig} holds and changes the rules of each world: the cache that decides, the saves, the
+ * worlds it knows, and that settings a server's file lacks take effect. What is written into the file is proved in
+ * {@link ConfigSchemaTest}.
+ */
 class GriefingConfigTest {
+    @Test
+    void missingSettingsTakeEffectAtTheStartAndWhenAWorldLoads() {
+        GriefingConfigFixture server = GriefingConfigFixture.started("config-version: 3\n", "world");
+
+        assertFalse(server.config().isAllowed("world", ProtectionKey.CREEPER));
+        assertTrue(server.config().isAllowed("world", ProtectionKey.TNT));
+
+        int saves = server.saves();
+        server.config().addDefaultsForWorld("world_nether");
+
+        assertEquals(true, server.file().get("worlds.world_nether.creeper"));
+        assertTrue(server.config().isAllowed("world_nether", ProtectionKey.CREEPER));
+        assertEquals(saves + 1, server.saves());
+    }
+
     @Test
     void isAllowedReadsFromCacheUntilRebuilt() throws Exception {
         YamlConfiguration yaml = new YamlConfiguration();

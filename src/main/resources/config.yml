@@ -4,17 +4,16 @@
 # true allows the vanilla mob/entity behavior.
 # false blocks only that specific mob/entity behavior in that world.
 #
-# Missing-version legacy configs are overwritten once with the bundled defaults.
-# Versioned configs are upgraded in place without overwriting existing choices.
+# Missing worlds and rules are added with their default when the server starts or the world loads.
+# Existing choices stay as they are, also when config-version is missing or wrong.
+# The default is true. In the world "world" it is false for these rules:
+# creeper, door, enderdragon, enderman, ghast, wither.
 
-# Config schema version. HEL-NoMobGriefing uses this to add new settings during upgrades.
-# Do not lower this unless you are intentionally forcing a config migration.
+# Config schema version. HEL-NoMobGriefing sets this, so leave it as it is.
 config-version: 3
 
 # Per-world mob griefing settings.
 # true means vanilla behavior is allowed. false means HEL-NoMobGriefing blocks that behavior.
-# Missing-version legacy configs are overwritten once with the bundled defaults.
-# Versioned configs are upgraded in place without overwriting existing choices.
 worlds:
   world:
     blaze: true

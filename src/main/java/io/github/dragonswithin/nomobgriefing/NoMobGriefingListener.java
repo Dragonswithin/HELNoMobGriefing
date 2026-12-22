@@ -44,6 +44,15 @@ import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
 
+/**
+ * Stops the griefing that a world blocks. Each handler asks {@link GriefingConfig} whether its
+ * {@link ProtectionKey} is allowed in the world of the event. Where it is not, the handler cancels the event,
+ * clears the block list of an explosion so that the explosion itself stays, or removes a potion effect before the
+ * death of a mob can spread it. Events that another plugin already cancelled are skipped.
+ *
+ * <p>Runs on the server thread and keeps no state; a world that loads gets its settings through
+ * {@link GriefingConfig#addDefaultsForWorld(World)}.
+ */
 final class NoMobGriefingListener implements Listener {
     private final GriefingConfig config;
 
@@ -257,6 +266,7 @@ final class NoMobGriefingListener implements Listener {
         Entity entity = event.getEntity();
         Material itemType = event.getItem().getItemStack().getType();
         if (entity instanceof LivingEntity
+                && !(entity instanceof Player)
                 && !(entity instanceof Villager)
                 && !(entity instanceof ArmorStand)
                 && !usesDedicatedPickupRule(entity, itemType)
