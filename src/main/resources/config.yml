@@ -1,8 +1,11 @@
 # HEL-NoMobGriefing configuration
 #
-# Every setting is per world under worlds.<world-name>.
+# Every griefing rule is per world under worlds.<world-name>.
 # true allows the vanilla mob/entity behavior.
 # false blocks only that specific mob/entity behavior in that world.
+#
+# You can edit this file while the server runs. An edit counts from the next start.
+# If it cannot be read at a start, it is kept as config-damaged-1.yml, and the server log says why.
 #
 # Missing worlds and rules are added with their default when the server starts or the world loads.
 # Existing choices stay as they are, also when config-version is missing or wrong.
@@ -84,3 +87,13 @@ worlds:
     sulfurcube: true
     weaving: true
     wind_charged: true
+
+# What an AI assistant on this computer may do with this plugin. It connects through this plugin's
+# jar (README, "Connect an assistant") and a private file, ai-tools.sock in this folder. Only the
+# system account that runs the server can use that file, and it opens no network port. Read when the
+# server starts.
+#   off   nothing, and ai-tools.sock does not exist (default)
+#   read  look at the rules of each world
+#   full  also change them, as /nmg does; each change is planned first and logged
+ai-tools:
+  access: "off"

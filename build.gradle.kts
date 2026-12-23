@@ -1,10 +1,13 @@
 // Build the Paper plugin with its public source notice and AGPLv3 terms.
+// Started on its own, with java -jar HEL-NoMobGriefing-<version>.jar mcp, the same jar connects an AI assistant
+// to the running plugin. That program (ToolMcp) uses the JDK alone, as Paper is not there then.
 plugins {
     java
 }
 
 group = "io.github.dragonswithin"
-version = "3.1.0-paper26.3"
+// processResources writes it into plugin.yml, and README.md names the jar with it.
+version = "3.2.0-paper26.3"
 
 val paperApiVersion = "26.3.build.157-beta"
 val pluginVersion = project.version.toString()
@@ -41,5 +44,6 @@ tasks.test {
 
 tasks.jar {
     archiveBaseName.set("HEL-NoMobGriefing")
+    manifest.attributes("Main-Class" to "io.github.dragonswithin.nomobgriefing.tools.ToolMcp")
     from(files("LICENSE", "NOTICE")) { into("META-INF") }
 }

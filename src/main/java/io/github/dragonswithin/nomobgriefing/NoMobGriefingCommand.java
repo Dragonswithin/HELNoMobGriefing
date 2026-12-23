@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -16,7 +17,8 @@ import org.bukkit.entity.Player;
 /**
  * Executor and tab completer for {@code /nmg} (alias {@code /nomobgriefing}).
  * {@code source} offers the corresponding source to every user. {@code list [world]} shows a
- * world's rules and {@code <rule> <enable|disable> [world]} changes one through {@link GriefingConfig}.
+ * world's rules and {@code <rule> <enable|disable> [world]} changes one through {@link GriefingConfig}. The
+ * sender hears why when that change is in force and cannot be saved.
  *
  * <p>Players default to their current world; the console must name one, and a named world must be known
  * to {@link GriefingConfig}. Listing requires {@code nmg.list} and changing a rule requires that rule's
@@ -104,8 +106,10 @@ final class NoMobGriefingCommand implements CommandExecutor, TabCompleter {
         }
 
         boolean allowed = action.equals("enable");
-        config.setAllowed(worldName, key, allowed);
+        Optional<String> problem = config.setAllowed(worldName, key, allowed);
         MessageHelper.send(sender, key.displayName() + " is now " + status(allowed) + " in " + worldName + ".");
+        problem.ifPresent(reason -> MessageHelper.send(sender, "This counts until the server stops and is not saved, because "
+                + reason + ". Give the command again once that is repaired."));
     }
 
     private String resolveWorldName(CommandSender sender, String requestedWorldName, String label) {

@@ -50,8 +50,9 @@ import org.bukkit.projectiles.ProjectileSource;
  * clears the block list of an explosion so that the explosion itself stays, or removes a potion effect before the
  * death of a mob can spread it. Events that another plugin already cancelled are skipped.
  *
- * <p>Runs on the server thread and keeps no state; a world that loads gets its settings through
- * {@link GriefingConfig#addDefaultsForWorld(World)}.
+ * <p>{@link RuleCoverage} says in words what each rule stops and leaves, for server owners. A change to whom or
+ * what a handler affects needs the same change there. Runs on the server thread and keeps no state; a world that
+ * loads gets its settings through {@link GriefingConfig#addDefaultsForWorld(World)}.
  */
 final class NoMobGriefingListener implements Listener {
     private final GriefingConfig config;
